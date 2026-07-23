@@ -6,7 +6,7 @@ I set out to deploy Snipe-IT, an open-source IT asset management platform, on a 
 
 I'm documenting this the same way I documented the LAMP, LEMP, MERN, and MEAN stacks: numbered steps in the imperative for anything you can follow along and repeat, first-person notes wherever I hit something that wasn't in the official docs, or that behaved differently than expected.
 
-**Stack:** Windows Server, IIS, PHP 8.2+, MariaDB, Composer, Snipe-IT (Laravel 12)
+**Stack:** Windows Server 2025, IIS, PHP 8.2+, MariaDB, Composer, Snipe-IT (Laravel 12)
 
 ---
 
@@ -27,9 +27,15 @@ Before you start, make sure you have:
 3. On **Role Services**, expand **Application Development** and check **CGI**.
 4. Complete the wizard and let it install.
 
+If you're running **Server Core** (no GUI), use PowerShell instead:
+```powershell
+Install-WindowsFeature Web-Server, Web-CGI -IncludeManagementTools
+Get-WindowsFeature -Name Web-CGI
+```
+
 ![Step 01 - IIS role installation](screenshots/windows-snipeit-01-iis-role-installed.png)
 
-> I include CGI explicitly here because it's easy to miss — it's nested under Application Development, not listed as a top-level checkbox, and without it FastCGI (which PHP needs) won't be available at all.
+> I include CGI explicitly here because it's easy to miss — it's nested under Application Development, not listed as a top-level checkbox, and without it FastCGI (which PHP needs) won't be available at all. On Server 2025 this behaves the same as on 2019/2022; nothing about IIS/CGI changed here.
 
 ---
 
@@ -56,7 +62,7 @@ Before you start, make sure you have:
 
 ![Step 02 - php.ini extensions enabled](screenshots/windows-snipeit-02-php-ini-extensions.png)
 
-> I installed **PHP Manager for IIS** (via the Web Platform Installer) at this point rather than hand-editing everything through IIS Manager. It's optional, but it turns "register PHP as a handler and toggle extensions" into a few clicks instead of a dozen manual XML edits in `applicationHost.config`.
+> On earlier Windows Server versions I'd have installed **PHP Manager for IIS** here via the Web Platform Installer to avoid hand-editing `applicationHost.config`. That's no longer an option on Server 2025 — Microsoft retired the Web Platform Installer at the end of 2022, and the download link now just returns a discontinuation notice. So this build goes through the manual FastCGI handler mapping in Step 3 instead, which is a few more clicks but isn't actually harder.
 
 ---
 
@@ -245,6 +251,8 @@ I'm keeping this section in first person since these are the specific issues I h
 - **"openssl.cnf is missing/invalid"** — this came up when testing SAML integration. On Windows, PHP looks for `openssl.cnf` via the `OPENSSL_CONF` environment variable first, then `SSLEAY_CONF`, then a compiled-in default path (commonly `C:\Program Files\Common Files\SSL\openssl.cnf`). Setting `OPENSSL_CONF` as a system environment variable pointing at the actual file location resolved it.
 - **Backups failing silently** — traced back to `DB_DUMP_PATH` not being in DOS 8.3 format. Any space in the path (e.g. `C:\Program Files\MariaDB\bin`) breaks `mysqldump.exe` invocation from Laravel; the short-path trick in Step 8 is the fix.
 - **WebP images not displaying** — IIS doesn't have a MIME type registered for `.webp` out of the box. Needed to add it manually under the site's MIME Types settings.
+- **PHP Manager for IIS unavailable** — the Web Platform Installer, which used to be the easy way to install it, was retired by Microsoft at the end of 2022. On Server 2025 the FastCGI handler mapping has to be done manually through IIS Manager (Step 3), which is what this doc does by default.
+- **Only one site loads after upgrading to PHP 8.5** — there's an [open PHP bug](https://github.com/php/php-src/issues/20573) where PHP 8.5 on IIS only spins up a single FastCGI instance instead of a pool, so the first site you open works but others start throwing HTTP 500 until IIS is restarted. If you hit this, either stay on PHP 8.4 for now or try changing the application pool identity from `NetworkService` to `ApplicationPoolIdentity`, which has worked as a workaround for others.
 
 ---
 
