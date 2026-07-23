@@ -61,6 +61,7 @@ Get-WindowsFeature -Name Web-CGI
    ```
 
 ![Step 02 - php.ini extensions enabled](screenshots/windows-snipeit-02-php-ini-extensions.png)
+![Step 02 - php.ini extensions enabled](screenshots/windows-snipeit-02-0-php-ini-extensions.png)
 
 > On earlier Windows Server versions I'd have installed **PHP Manager for IIS** here via the Web Platform Installer to avoid hand-editing `applicationHost.config`. That's no longer an option on Server 2025 — Microsoft retired the Web Platform Installer at the end of 2022, and the download link now just returns a discontinuation notice. So this build goes through the manual FastCGI handler mapping in Step 3 instead, which is a few more clicks but isn't actually harder.
 
