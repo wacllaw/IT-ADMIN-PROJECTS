@@ -153,7 +153,7 @@ Get-WindowsFeature -Name Web-CGI
    ```
 3. Set `DB_DUMP_PATH` to the **DOS 8.3 short path** of your MariaDB `bin` folder (this is required for backups to work later):
    ```
-   cmd /c for %A in ("C:\Program Files\MariaDB 10.11\bin") do @echo %~sA
+   cmd /c for %A in ("C:\Program Files\MariaDB 12.3\bin") do @echo %~sA
    ```
    Take the output (something like `C:\Progra~1\MariaDB~1\bin`) and double the backslashes in `.env`:
    ```
