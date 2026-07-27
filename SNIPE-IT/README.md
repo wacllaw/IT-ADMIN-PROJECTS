@@ -148,7 +148,7 @@ Get-WindowsFeature -Name Web-CGI
    APP_URL=http://assets.portal.local
    DB_HOST=127.0.0.1
    DB_DATABASE=snipeit
-   DB_USERNAME=snipeit_user
+   DB_USERNAME=IT
    DB_PASSWORD=your_strong_password
    ```
 3. Set `DB_DUMP_PATH` to the **DOS 8.3 short path** of your MariaDB `bin` folder (this is required for backups to work later):
