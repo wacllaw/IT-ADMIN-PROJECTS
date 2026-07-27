@@ -88,7 +88,7 @@ Get-WindowsFeature -Name Web-CGI
 
 ## Step 4: Install MariaDB
 
-1. Download and install **MariaDB 10.11.11+** for Windows.
+1. Download and install **MariaDB 12.3+** for Windows.
 2. During setup, set a root password and note it down.
 3. Once installed, open a command prompt and confirm the service is running:
    ```
