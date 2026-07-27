@@ -14,7 +14,7 @@ I'm documenting this the same way I documented the LAMP, LEMP, MERN, and MEAN st
 
 Before you start, make sure you have:
 
-- A Windows Server instance (2019/2022) with administrator access
+- A Windows Server instance (2025) with administrator access
 - A static IP or resolvable hostname for the server
 - Internet access on the server for downloading PHP, Composer, and Snipe-IT
 
@@ -54,18 +54,20 @@ Get-WindowsFeature -Name Web-CGI
    extension=pdo_mysql
    extension=mysqli
    extension=zip
-   extension=bcmath
+   extension=gd
    extension=sodium
    extension=exif
    extension=ldap   ; only if you're using LDAP
    ```
-6. Run `C:\php\php.exe -m' in cmd to view the PHP modules list.
+6. Run `C:\php\php.exe -m` in cmd to view the PHP modules list.
 
 ![Step 02 - php.ini extensions enabled](screenshots/windows-snipeit-02-php-ini-extensions.png)
 
 ![Step 02-0 - php.ini extensions enabled](screenshots/windows-snipeit-02-0-php-ini-extensions.png)
 
 > On earlier Windows Server versions I'd have installed **PHP Manager for IIS** here via the Web Platform Installer to avoid hand-editing `applicationHost.config`. That's no longer an option on Server 2025 — Microsoft retired the Web Platform Installer at the end of 2022, and the download link now just returns a discontinuation notice. So this build goes through the manual FastCGI handler mapping in Step 3 instead, which is a few more clicks but isn't actually harder.
+>
+> Two extensions worth a special note: `bcmath` didn't appear in `php.ini-production` on this build at all, and turned out to be compiled statically into `php.exe` — it showed up in the module list without ever needing an `extension=` line, so I left that line out entirely rather than have it throw a harmless-but-noisy "module could not be found" warning on every request. `gd`, on the other hand, genuinely needed its `extension=gd` line uncommented — Composer wouldn't proceed past `composer install` without it (`tecnickcom/tc-lib-barcode` requires it for barcode rendering).
 
 ---
 
@@ -109,7 +111,7 @@ Get-WindowsFeature -Name Web-CGI
    ```sql
    CREATE DATABASE snipeit;
    CREATE USER 'IT'@'localhost' IDENTIFIED BY 'your_strong_password';
-   GRANT ALL PRIVILEGES ON snipeit.* TO 'snipeit_user'@'localhost';
+   GRANT ALL PRIVILEGES ON snipeit.* TO 'IT'@'localhost';
    FLUSH PRIVILEGES;
    ```
 
@@ -256,6 +258,8 @@ I'm keeping this section in first person since these are the specific issues I h
 - **WebP images not displaying** — IIS doesn't have a MIME type registered for `.webp` out of the box. Needed to add it manually under the site's MIME Types settings.
 - **PHP Manager for IIS unavailable** — the Web Platform Installer, which used to be the easy way to install it, was retired by Microsoft at the end of 2022. On Server 2025 the FastCGI handler mapping has to be done manually through IIS Manager (Step 3), which is what this doc does by default.
 - **Only one site loads after upgrading to PHP 8.5** — there's an [open PHP bug](https://github.com/php/php-src/issues/20573) where PHP 8.5 on IIS only spins up a single FastCGI instance instead of a pool, so the first site you open works but others start throwing HTTP 500 until IIS is restarted. If you hit this, either stay on PHP 8.4 for now or try changing the application pool identity from `NetworkService` to `ApplicationPoolIdentity`, which has worked as a workaround for others.
+- **Composer failing with `ext-gd` missing** — `tecnickcom/tc-lib-barcode` (a Snipe-IT dependency used for barcode generation) requires the `gd` extension. It's not enabled by default in `php.ini-production`; uncommenting `extension=gd` and confirming it loads via `php -m` before re-running `composer install` resolved it.
+- **`vendor/autoload.php` not found when running Artisan** — this just means `composer install` hasn't completed successfully yet. Running any `php artisan` command (including `key:generate` or `migrate`) before Composer has finished installing dependencies will fail with this error; run `composer install --no-dev --prefer-source` again and resolve whatever it's complaining about first.
 
 ---
 
