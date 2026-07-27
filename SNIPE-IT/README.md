@@ -108,7 +108,7 @@ Get-WindowsFeature -Name Web-CGI
 2. Create a dedicated database and user (don't reuse `root` for the app):
    ```sql
    CREATE DATABASE snipeit;
-   CREATE USER 'snipeit_user'@'localhost' IDENTIFIED BY 'your_strong_password';
+   CREATE USER 'IT'@'localhost' IDENTIFIED BY 'your_strong_password';
    GRANT ALL PRIVILEGES ON snipeit.* TO 'snipeit_user'@'localhost';
    FLUSH PRIVILEGES;
    ```
