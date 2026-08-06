@@ -27,7 +27,7 @@ I'm deploying this in addition to my existing local n8n instance (Docker, self-h
 3. Name it something identifiable, e.g. `n8n Automation`, and click **Create**.
 4. Wait for the project to finish provisioning, then confirm it's selected as your active project in the dropdown.
 
-*Screenshot placeholder: gcp-new-project.png*
+![Screenshot: GCP new project creation](screenshots/gcp-new-project.png)
 
 ---
 
@@ -41,7 +41,7 @@ I'm deploying this in addition to my existing local n8n instance (Docker, self-h
    - **Zone:** Any
    - **Machine type:** open the machine type dropdown → **Shared-core** filter → select **e2-micro** (0.25–2 vCPU, 1 GB memory)
 
-*Screenshot placeholder: gcp-machine-type-e2-micro.png*
+![Screenshot: Selecting the e2-micro machine type](screenshots/gcp-machine-type-e2-micro.png)
 
 5. Under **OS and storage**, click **Change** and set:
    - **Operating system:** Ubuntu
@@ -55,7 +55,7 @@ I'm deploying this in addition to my existing local n8n instance (Docker, self-h
 
    This automatically tags the instance with `http-server` and `https-server` and opens ports 80/443 at the firewall level — you'll need both for Caddy to issue and serve a TLS certificate.
 
-*Screenshot placeholder: gcp-networking-http-https.png*
+![Screenshot: Allowing HTTP and HTTPS traffic under Networking](screenshots/gcp-networking-http-https.png)
 
 7. Click **Create** and wait for the instance to spin up.
 
@@ -71,7 +71,7 @@ By default the VM's external IP is ephemeral and can change if the instance rest
 2. Find the external IP currently attached to your VM instance and click the **⋮** menu next to it → **Promote to static address**.
 3. Give it a name (lowercase letters, numbers, hyphens only) and click **Reserve**.
 
-*Screenshot placeholder: gcp-promote-static-ip.png*
+![Screenshot: Promoting the ephemeral IP to a static address](screenshots/gcp-promote-static-ip.png)
 
 ---
 
@@ -85,7 +85,7 @@ At your domain registrar (Namecheap, etc.), open the DNS management page for you
    - **TTL:** Automatic
 2. Save the record and give DNS a few minutes to propagate.
 
-*Screenshot placeholder: namecheap-a-record.png*
+![Screenshot: Adding the A record at the domain registrar](screenshots/namecheap-a-record.png)
 
 ---
 
@@ -214,7 +214,7 @@ https://your-domain.com
 
 You should land on the n8n setup/editor screen, served over a valid certificate Caddy obtained automatically.
 
-*Screenshot placeholder: n8n-editor-first-load.png*
+![Screenshot: n8n editor loading over HTTPS](screenshots/n8n-editor-first-load.png)
 
 ---
 
